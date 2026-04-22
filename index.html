@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design AI</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/tailwind.css">
+    <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body class="antialiased">
+    <div id="app" class="min-h-screen flex flex-col" :style="themeVars">
+        <header class="sticky top-0 z-50 p-4 shell-header border-b">
+            <div class="max-w-7xl mx-auto flex flex-col gap-4 lg:flex-row lg:items-center">
+                <div class="flex items-center gap-3 lg:min-w-[230px]">
+                    <div class="brand-mark">D</div>
+                    <div>
+                        <span class="text-xl font-semibold tracking-tight">Design<span class="text-[var(--accent)]">AI</span></span>
+                    </div>
+                </div>
+
+                <div class="flex-1 relative">
+                    <input
+                        v-model="userPrompt"
+                        @keyup.enter="generateSystem"
+                        placeholder="Describe the product, tone, and style. Example: A luxury real estate platform, dark, elegant, high contrast."
+                        class="w-full prompt-input rounded-2xl py-4 pl-5 pr-36 focus:outline-none transition-all text-sm"
+                        :disabled="loading"
+                    >
+                    <button
+                        @click="generateSystem"
+                        class="absolute right-2 top-2 action-button px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+                        :disabled="loading"
+                    >
+                        {{ loading ? 'Generating...' : 'Generate system' }}
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto w-full p-6 lg:p-8 grid grid-cols-12 gap-8">
+            <nav class="col-span-2 hidden lg:block sticky top-28 h-fit space-y-2">
+                <p class="section-label mb-4">Architecture</p>
+                <a href="#overview" class="nav-link">Overview</a>
+                <a href="#colors" class="nav-link">Color Palette</a>
+                <a href="#typography" class="nav-link">Typography</a>
+                <a href="#spacing" class="nav-link">Spacing</a>
+                <a href="#components" class="nav-link">Components</a>
+                <a href="#tokens" class="nav-link">JSON Tokens</a>
+            </nav>
+
+            <div class="col-span-12 lg:col-span-10 space-y-14 pb-24">
+                <section class="intro-panel rounded-[28px] p-6 md:p-8">
+                    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                        <div class="max-w-2xl">
+                            <p class="section-label mb-3">Design System Studio</p>
+                            <h1 class="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
+                                Turn a plain-language prompt into a visual system that actually shifts with each input.
+                            </h1>
+                            <p class="mt-4 text-sm md:text-base text-[var(--text-secondary)]">
+                                The generator now reads your prompt locally, detects mood and industry cues, builds token scales, and updates the preview theme instead of returning the same mock system every time.
+                            </p>
+                        </div>
+
+                        <div class="status-pill" v-if="statusMessage">
+                            {{ statusMessage }}
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button
+                            v-for="example in examplePrompts"
+                            :key="example"
+                            @click="applyExample(example)"
+                            class="prompt-chip px-4 py-2 rounded-full text-sm transition-all"
+                            :disabled="loading"
+                        >
+                            {{ example }}
+                        </button>
+                    </div>
+                </section>
+
+                <div v-if="!system && !loading" class="empty-state rounded-[28px] p-10 text-center">
+                    <div class="empty-orb mx-auto mb-5"></div>
+                    <p class="text-xl font-semibold">Start with a prompt in the chatbox above.</p>
+                    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+                        Try describing the product type, audience, and tone so the color system, typography pair, and component styling can adapt together.
+                    </p>
+                </div>
+
+                <div v-if="loading" class="space-y-8">
+                    <div class="h-56 w-full loading-shimmer rounded-[28px]"></div>
+                    <div class="h-72 w-full loading-shimmer rounded-[28px]"></div>
+                </div>
+
+                <template v-if="system && !loading">
+                    <section id="overview" class="grid grid-cols-1 xl:grid-cols-[1.4fr,0.9fr] gap-6">
+                        <article class="glass-panel rounded-[28px] p-6 md:p-8">
+                            <p class="section-label mb-3">Overview</p>
+                            <div class="flex flex-col gap-5">
+                                <div>
+                                    <h2 class="text-3xl font-semibold">{{ system.tone }}</h2>
+                                    <p class="mt-3 text-sm md:text-base text-[var(--text-secondary)]">
+                                        Built from: "{{ system.meta.prompt }}"
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span v-for="keyword in system.meta.detectedKeywords" :key="keyword" class="keyword-chip">
+                                        {{ keyword }}
+                                    </span>
+                                </div>
+                                <p class="text-sm leading-7 text-[var(--text-secondary)]">
+                                    {{ system.meta.summary }}
+                                </p>
+                            </div>
+                        </article>
+
+                        <article class="glass-panel rounded-[28px] p-6 md:p-8">
+                            <p class="section-label mb-4">Theme Preview</p>
+                            <div class="theme-card rounded-[24px] p-6" :style="system.components.card">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs uppercase tracking-[0.22em] opacity-70">Canvas AI</p>
+                                        <h3 class="text-2xl font-semibold mt-2">{{ system.meta.industry }}</h3>
+                                    </div>
+                                    <div class="theme-chip" :style="system.components.badge">Live</div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3 mt-8">
+                                    <div v-for="swatch in themeSwatches" :key="swatch.label" class="space-y-2">
+                                        <div class="h-14 rounded-2xl border border-white/10" :style="{ background: swatch.color }"></div>
+                                        <p class="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">{{ swatch.label }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section id="colors" class="space-y-6">
+                        <div class="flex items-end justify-between border-b border-white/10 pb-4">
+                            <h2 class="text-3xl font-semibold">Color System</h2>
+                            <span class="text-xs text-[var(--text-secondary)] mono">Click a swatch to copy</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div v-for="(palette, name) in system.colors" :key="name" class="space-y-3">
+                                <h3 class="capitalize text-sm font-semibold text-[var(--text-secondary)]">{{ name }}</h3>
+                                <div class="flex h-20 rounded-2xl overflow-hidden shadow-2xl">
+                                    <button
+                                        v-for="shade in palette"
+                                        :key="shade.shade"
+                                        :style="{ backgroundColor: shade.hex, color: shade.textColor }"
+                                        class="group flex-1 relative flex items-end justify-between p-2 text-left hover:flex-[1.35] transition-all"
+                                        @click="copyHex(shade.hex)"
+                                        type="button"
+                                    >
+                                        <span class="opacity-0 group-hover:opacity-100 text-[10px] font-bold mono bg-black/20 px-1.5 py-0.5 rounded">{{ shade.shade }}</span>
+                                        <span class="opacity-0 group-hover:opacity-100 text-[10px] font-bold mono bg-black/20 px-1.5 py-0.5 rounded">{{ shade.hex }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="typography" class="space-y-8">
+                        <h2 class="text-3xl font-semibold border-b border-white/10 pb-4">Typography</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <article v-for="font in system.typography.fonts" :key="font.name" class="glass-panel rounded-[28px] p-6">
+                                <p class="text-xs text-[var(--accent)] font-semibold uppercase tracking-[0.2em] mb-2">{{ font.usage }}</p>
+                                <h3 class="text-4xl mb-3" :style="{ fontFamily: font.cssStack }">{{ font.name }}</h3>
+                                <p class="text-sm text-[var(--text-secondary)] leading-7">
+                                    {{ font.description }}
+                                </p>
+                            </article>
+                        </div>
+
+                        <div class="glass-panel rounded-[28px] p-6 overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="text-[var(--text-secondary)] text-xs uppercase">
+                                    <tr>
+                                        <th class="pb-4">Token</th>
+                                        <th class="pb-4">Size</th>
+                                        <th class="pb-4">Sample</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="mono text-sm">
+                                    <tr v-for="size in system.typography.scale" :key="size.token" class="border-t border-white/5">
+                                        <td class="py-4 text-[var(--accent)]">{{ size.token }}</td>
+                                        <td class="py-4 text-[var(--text-secondary)]">{{ size.px }}px / {{ size.rem }}rem</td>
+                                        <td class="py-4" :style="{ fontSize: size.px + 'px', fontFamily: system.typography.fonts[0].cssStack }">
+                                            Design Excellence
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section id="spacing" class="space-y-6">
+                        <h2 class="text-3xl font-semibold border-b border-white/10 pb-4">Spacing Scale</h2>
+                        <div class="glass-panel rounded-[28px] p-6 space-y-4">
+                            <div v-for="space in system.spacing" :key="space.token" class="flex items-center gap-4">
+                                <span class="w-24 text-xs mono text-[var(--text-secondary)]">{{ space.token }}</span>
+                                <div class="space-bar h-4 rounded-full transition-all duration-700" :style="{ width: space.px + 'px' }"></div>
+                                <span class="text-xs mono text-[var(--text-secondary)]">{{ space.px }}px</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="components" class="space-y-8">
+                        <h2 class="text-3xl font-semibold border-b border-white/10 pb-4">UI Components</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="glass-panel rounded-[28px] p-6 space-y-4">
+                                <h4 class="section-label">Buttons</h4>
+                                <button :style="system.components.buttonPrimary" class="w-full py-3 px-4 font-semibold transition-transform hover:-translate-y-0.5">
+                                    Primary Action
+                                </button>
+                                <button :style="system.components.buttonSecondary" class="w-full py-3 px-4 font-semibold">
+                                    Secondary Action
+                                </button>
+                            </div>
+
+                            <div class="glass-panel rounded-[28px] p-6 space-y-4">
+                                <h4 class="section-label">Input + Badge</h4>
+                                <input
+                                    type="text"
+                                    placeholder="Enter text..."
+                                    :style="system.components.input"
+                                    class="w-full py-3 px-4 bg-transparent outline-none"
+                                >
+                                <div class="flex gap-2 flex-wrap">
+                                    <span v-for="badge in ['New', 'Live', 'Stable']" :key="badge" :style="system.components.badge" class="px-2.5 py-1 text-[10px] font-bold uppercase rounded-full">
+                                        {{ badge }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div :style="system.components.card" class="p-6 rounded-[28px]">
+                                <div class="rounded-[20px] h-32 mb-4 component-hero"></div>
+                                <h5 class="font-semibold text-lg">Card Title</h5>
+                                <p class="text-sm mt-2 opacity-80">
+                                    Radius, elevation, border, and contrast all come from the generated component token set.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="tokens" class="space-y-6">
+                        <div class="flex items-end justify-between border-b border-white/10 pb-4">
+                            <h2 class="text-3xl font-semibold">Design Tokens</h2>
+                            <button @click="copyTokens" class="secondary-action px-3 py-2 rounded-xl text-sm transition-all" type="button">
+                                Copy JSON
+                            </button>
+                        </div>
+                        <div class="relative token-window rounded-[28px] overflow-hidden">
+                            <pre class="p-6 overflow-auto max-h-[32rem] text-xs mono">{{ formattedTokens }}</pre>
+                        </div>
+                    </section>
+                </template>
+            </div>
+        </main>
+    </div>
+
+    <script src="./src/lib/color-utils.js"></script>
+    <script src="./src/lib/design-system.js"></script>
+    <script src="./src/app.js"></script>
+</body>
+</html>

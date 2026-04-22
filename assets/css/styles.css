@@ -1,0 +1,253 @@
+:root {
+    --page-background: #08111f;
+    --page-background-soft: rgba(49, 98, 255, 0.18);
+    --panel-background: rgba(12, 18, 31, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #f5f7fb;
+    --text-secondary: #a7b0c0;
+    --accent: #4f8cff;
+    --accent-soft: rgba(79, 140, 255, 0.16);
+    --shadow-color: rgba(15, 23, 42, 0.36);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--text-primary);
+    font-family: "Manrope", sans-serif;
+    background:
+        radial-gradient(circle at top left, var(--page-background-soft), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.06), transparent 24%),
+        linear-gradient(160deg, var(--page-background) 0%, #05070b 100%);
+    transition: background 320ms ease, color 220ms ease;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+::selection {
+    background: var(--accent-soft);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+
+.mono {
+    font-family: "JetBrains Mono", monospace;
+}
+
+.glass-panel,
+.shell-header,
+.empty-state,
+.token-window {
+    background: var(--panel-background);
+    border-color: var(--panel-border);
+    box-shadow: 0 24px 70px var(--shadow-color);
+    backdrop-filter: blur(18px);
+}
+
+.shell-header {
+    background: color-mix(in srgb, var(--panel-background) 86%, transparent);
+}
+
+.brand-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 1rem;
+    background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 45%, white));
+    color: #09101a;
+    font-size: 1.25rem;
+    font-weight: 800;
+    box-shadow: 0 18px 40px var(--shadow-color);
+}
+
+.intro-panel {
+    border: 1px solid color-mix(in srgb, var(--panel-border) 80%, transparent);
+    background:
+        radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 28%),
+        linear-gradient(135deg, color-mix(in srgb, var(--panel-background) 90%, transparent), rgba(255, 255, 255, 0.02));
+    box-shadow: 0 28px 80px var(--shadow-color);
+}
+
+.section-label {
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: color 180ms ease, transform 180ms ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    transform: translateX(2px);
+}
+
+.prompt-input {
+    color: var(--text-primary);
+    border: 1px solid color-mix(in srgb, var(--panel-border) 84%, transparent);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.prompt-input::placeholder {
+    color: color-mix(in srgb, var(--text-secondary) 82%, transparent);
+}
+
+.prompt-input:focus {
+    border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.action-button {
+    color: #08111a;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, white));
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.action-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.secondary-action {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid color-mix(in srgb, var(--panel-border) 85%, transparent);
+}
+
+.prompt-chip,
+.keyword-chip,
+.status-pill,
+.theme-chip {
+    border: 1px solid color-mix(in srgb, var(--panel-border) 85%, transparent);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.prompt-chip {
+    color: var(--text-primary);
+}
+
+.prompt-chip:hover {
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+}
+
+.keyword-chip,
+.status-pill,
+.theme-chip {
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.keyword-chip,
+.theme-chip {
+    padding: 0.55rem 0.8rem;
+    border-radius: 999px;
+}
+
+.status-pill {
+    padding: 0.7rem 0.95rem;
+    border-radius: 999px;
+    color: var(--accent);
+    max-width: fit-content;
+}
+
+.empty-state {
+    border: 1px dashed color-mix(in srgb, var(--panel-border) 90%, transparent);
+}
+
+.empty-orb {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 999px;
+    background:
+        radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 82%, white), transparent 45%),
+        radial-gradient(circle at 65% 65%, var(--accent-soft), transparent 55%),
+        rgba(255, 255, 255, 0.02);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.05);
+}
+
+.loading-shimmer {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.02) 15%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.02) 85%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+}
+
+.theme-card {
+    min-height: 100%;
+}
+
+.space-bar {
+    background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+}
+
+.component-hero {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.16), transparent 26%),
+        linear-gradient(135deg, var(--accent-soft), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.token-window {
+    border: 1px solid color-mix(in srgb, var(--panel-border) 88%, transparent);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .prompt-input {
+        padding-right: 1.25rem;
+    }
+
+    .action-button {
+        position: static;
+        width: 100%;
+        margin-top: 0.75rem;
+    }
+}
